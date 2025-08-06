@@ -1,0 +1,16 @@
+# =======================================================
+#             Dockerfile.frontend
+# =======================================================
+# This is your original Dockerfile, just renamed.
+FROM nginx:alpine
+
+# Copy all the frontend files to the Nginx web root directory.
+COPY index.html /usr/share/nginx/html/
+COPY style.css /usr/share/nginx/html/
+COPY script.js /usr/share/nginx/html/
+
+# Tell Docker that the container listens on port 80.
+EXPOSE 80
+
+# The command to run when the container starts.
+CMD ["nginx", "-g", "daemon off;"]

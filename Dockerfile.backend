@@ -1,0 +1,20 @@
+# =======================================================
+#              Dockerfile.backend
+# =======================================================
+# This file builds the image for your Node.js backend.
+FROM node:16-alpine
+
+WORKDIR /usr/src/app
+
+# Copy package files and install dependencies
+# This is done in a separate step to leverage Docker's layer caching.
+# Dependencies won't be re-installed unless package.json changes.
+COPY package*.json ./
+RUN npm install
+
+# Copy the backend server code
+COPY server.js .
+
+EXPOSE 3000
+
+CMD [ "node", "server.js" ]

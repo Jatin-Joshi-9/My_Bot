@@ -1,0 +1,46 @@
+# =======================================================
+#                docker-compose.yml
+# =======================================================
+# This file defines and orchestrates all your services.
+services:
+  # The backend service (Node.js/Express)
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    ports:
+      - "3000:3000" # Exposes the backend server on port 3000
+    depends_on:
+      - db # Ensures the database starts before the backend
+    environment:
+      # These variables are passed to the backend container
+      - DATABASE_URL=postgres://user:password@db:5432/chatdb
+      - GEMINI_API_KEY=${GEMINI_API_KEY} # Pass the API key from .env
+
+  # The frontend service (Nginx)
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    ports:
+      - "8080:80" # Exposes the frontend on port 8080
+    depends_on:
+      - backend
+
+  # The database service (PostgreSQL)
+  db:
+    image: postgres:13-alpine
+    restart: always
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=chatdb
+    ports:
+      - "5432:5432" # Exposes the database port for local inspection (optional)
+    volumes:
+      - postgres_data:/var/lib/postgresql/data # Persists database data
+      # Ensures db starts before backend, and backend before frontend
+      # The 'depends_on' already sets the sequence of execution for services
+      # For more granular control (like waiting for db to be ready), consider using wait-for-it or similar scripts in your backend entrypoint
+volumes:
+  postgres_data:
